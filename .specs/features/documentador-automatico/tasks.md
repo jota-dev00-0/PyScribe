@@ -132,10 +132,10 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `sistema.md` fixa o cargo: documenta o repositório, nunca altera lógica
-- [ ] `padrao_docstring.md` define Google style, resumo de uma linha e `Args`, `Returns`, `Raises`
-- [ ] `padrao_readme.md` define as cinco seções: Visão geral, Instalação, Uso, Estrutura e Testes
-- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' .`
+- [x] `sistema.md` fixa o cargo: documenta o repositório, nunca altera lógica
+- [x] `padrao_docstring.md` define Google style, resumo de uma linha e `Args`, `Returns`, `Raises`
+- [x] `padrao_readme.md` define as cinco seções: Visão geral, Instalação, Uso, Estrutura e Testes
+- [x] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' .`
 
 **Tests**: none
 **Gate**: build
