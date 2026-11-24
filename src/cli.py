@@ -1,0 +1,87 @@
+"""Interface de linha de comando do documentador."""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import sys
+from typing import Callable, Mapping
+
+from dotenv import load_dotenv
+
+from src.agente import ResultadoExecucao, criar_modelo, executar_agente
+from src.config import load_settings
+from src.descoberta import Candidato
+from src.log import RegistroExecucao
+from src.tools import EstadoExecucao, Proposta, criar_estado
+
+
+def formatar_diff(proposta: Proposta) -> str:
+    original = [] if proposta.original is None else proposta.original.splitlines(keepends=True)
+    proposto = proposta.conteudo.splitlines(keepends=True)
+    origem = "/dev/null" if proposta.original is None else f"a/{proposta.caminho}"
+    linhas = difflib.unified_diff(original, proposto, fromfile=origem, tofile=f"b/{proposta.caminho}")
+    return "".join(linhas)
+
+
+def _documentaveis(candidatos: list[Candidato]) -> list[Candidato]:
+    from src.agente import TIPOS_DOCUMENTAVEIS
+
+    return [c for c in candidatos if c.tipo in TIPOS_DOCUMENTAVEIS]
+
+
+def _parse(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="documentador")
+    parser.add_argument("--repo", default=None, help="Raiz do repositório alvo (padrão: .)")
+    parser.add_argument("--apply", action="store_true", help="Grava as mudanças após confirmação")
+    parser.add_argument("--yes", action="store_true", help="Dispensa a confirmação com --apply")
+    parser.add_argument("--max-steps", type=int, default=None, help="Máximo de chamadas ao modelo")
+    parser.add_argument("--model", default=None, help="Modelo Groq")
+    return parser.parse_args(argv)
+
+
+def _resumo(estado: EstadoExecucao, resultado: ResultadoExecucao | None) -> dict:
+    return {
+        "propostas": len(estado.propostas),
+        "rejeicoes": len(estado.rejeicoes),
+        "restantes": [] if resultado is None else [c.caminho for c in resultado.restantes],
+    }
+
+
+def main(
+    argv: list[str] | None = None,
+    env: Mapping[str, str] | None = None,
+    modelo=None,
+    entrada: Callable[[str], str] = input,
+) -> int:
+    args = _parse(argv)
+    if env is None:
+        load_dotenv()
+    settings = load_settings(
+        repo=args.repo,
+        max_steps=args.max_steps,
+        model=args.model,
+        env=env,
+    )
+    if not settings.api_key:
+        print("GROQ_API_KEY não definida; configure a variável de ambiente ou o arquivo .env", file=sys.stderr)
+        return 2
+    registro = RegistroExecucao(settings.log_dir)
+    estado = criar_estado(settings.repo_root, registro)
+    if not _documentaveis(estado.candidatos):
+        print("Nada para documentar")
+        registro.finalizar(_resumo(estado, None))
+        return 0
+    if modelo is None:
+        modelo = criar_modelo(settings)
+    resultado = executar_agente(modelo, estado, estado.candidatos, settings.max_steps)
+    for proposta in estado.propostas:
+        diff = formatar_diff(proposta)
+        if diff:
+            print(diff, end="" if diff.endswith("\n") else "\n")
+    registro.finalizar(_resumo(estado, resultado))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

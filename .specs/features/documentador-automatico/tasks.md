@@ -384,10 +384,10 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Sem `--apply`, imprime um diff unificado para cada proposta e não grava arquivo
-- [ ] Sem candidatos documentáveis, imprime `Nada para documentar` e retorna 0
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_cli.py`
-- [ ] Test count: 2 tests pass (no silent deletions)
+- [x] Sem `--apply`, imprime um diff unificado para cada proposta e não grava arquivo
+- [x] Sem candidatos documentáveis, imprime `Nada para documentar` e retorna 0
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_cli.py`
+- [x] Test count: 2 tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: quick
