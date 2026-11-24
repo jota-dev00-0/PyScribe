@@ -45,10 +45,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/documentador-automatico`
-- **Phase / Task**: Specify - spec escrito, apresentado ao usuário
-- **Completed**: nenhuma tarefa de execução
-- **In-progress (file:line)**: `.specs/features/documentador-automatico/spec.md:1`
-- **Next step**: receber a aprovação do spec; em seguida escrever `context.md`, `design.md` e `tasks.md`
-- **Blockers**: aguardando aprovação do spec
-- **Uncommitted files**: `.specs/STATE.md`, `.specs/features/documentador-automatico/spec.md`
-- **Branch**: n/a (o diretório ainda não é um repositório git)
+- **Phase / Task**: feature concluída - T1 a T18, verificação independente fechada
+- **Completed**: T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18
+- **In-progress (file:line)**: nenhum
+- **Next step**: nenhum; feature pronta
+- **Blockers**: nenhum
+- **Uncommitted files**: `proofs.md` é reescrito pelo gate final e fica como artefato gerado
+- **Branch**: master
