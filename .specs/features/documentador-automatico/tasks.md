@@ -223,10 +223,10 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] README com linhas originais mantidas e seções novas é aceito
-- [ ] Remover, reordenar ou alterar uma linha original levanta `ConteudoInvalido`
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_guardrails.py`
-- [ ] Test count: 15 tests pass (no silent deletions)
+- [x] README com linhas originais mantidas e seções novas é aceito
+- [x] Remover, reordenar ou alterar uma linha original levanta `ConteudoInvalido`
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_guardrails.py`
+- [x] Test count: 15 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick

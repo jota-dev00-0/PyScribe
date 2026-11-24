@@ -126,3 +126,37 @@ def test_mudanca_de_assinatura_rejeitada():
 def test_python_invalido_rejeitado():
     with pytest.raises(ConteudoInvalido):
         validar_python("def soma(a, b):\n    return a + b\n", "def soma(a, b:\n")
+
+
+from src.guardrails import validar_readme
+
+
+def test_readme_com_linhas_originais_aceito():
+    original = "# Projeto\n\nDescrição.\n"
+    proposto = "# Projeto\n\nDescrição.\n\n## Instalação\n\nPassos.\n"
+
+    validar_readme(original, proposto)
+
+
+def test_readme_com_linhas_reordenadas_rejeitado():
+    original = "# Projeto\n\nDescrição.\n"
+    proposto = "\nDescrição.\n# Projeto\n"
+
+    with pytest.raises(ConteudoInvalido):
+        validar_readme(original, proposto)
+
+
+def test_readme_com_linha_removida_rejeitado():
+    original = "# Projeto\n\nDescrição.\n"
+    proposto = "# Projeto\n"
+
+    with pytest.raises(ConteudoInvalido):
+        validar_readme(original, proposto)
+
+
+def test_readme_com_linha_alterada_rejeitado():
+    original = "# Projeto\n\nDescrição.\n"
+    proposto = "# Projeto\n\nDescrição alterada.\n"
+
+    with pytest.raises(ConteudoInvalido):
+        validar_readme(original, proposto)

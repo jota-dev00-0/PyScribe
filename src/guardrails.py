@@ -73,3 +73,16 @@ def validar_python(original: str | None, proposto: str) -> None:
         raise ConteudoInvalido(f"original inválido: {exc.msg}") from exc
     if ast.dump(_sem_docstrings(arvore_original)) != ast.dump(_sem_docstrings(arvore_proposta)):
         raise ConteudoInvalido("a proposta altera lógica além de docstrings")
+
+
+def validar_readme(original: str | None, proposto: str) -> None:
+    if original is None:
+        return
+    originais = original.splitlines()
+    propostas = proposto.splitlines()
+    indice = 0
+    for linha in propostas:
+        if indice < len(originais) and linha == originais[indice]:
+            indice += 1
+    if indice != len(originais):
+        raise ConteudoInvalido("o README remove, reordena ou altera uma linha original")
