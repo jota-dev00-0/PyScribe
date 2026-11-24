@@ -245,13 +245,13 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Lista funções, métodos e classes sem docstring, incluindo nomes privados
-- [ ] Pula `.git/`, `.venv/`, `venv/`, `node_modules/` e `logs/`
-- [ ] Cada candidato tem caminho relativo, nome qualificado, linha e tipo
-- [ ] Arquivo com sintaxe inválida vira candidato `syntax_error` e a varredura continua
-- [ ] Arquivo vazio gera zero candidatos; arquivo não UTF-8 vira candidato `ilegivel`
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_descoberta.py`
-- [ ] Test count: 7 tests pass (no silent deletions)
+- [x] Lista funções, métodos e classes sem docstring, incluindo nomes privados
+- [x] Pula `.git/`, `.venv/`, `venv/`, `node_modules/` e `logs/`
+- [x] Cada candidato tem caminho relativo, nome qualificado, linha e tipo
+- [x] Arquivo com sintaxe inválida vira candidato `syntax_error` e a varredura continua
+- [x] Arquivo vazio gera zero candidatos; arquivo não UTF-8 vira candidato `ilegivel`
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_descoberta.py`
+- [x] Test count: 7 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
