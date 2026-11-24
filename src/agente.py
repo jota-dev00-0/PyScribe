@@ -146,4 +146,6 @@ def executar_agente(
         _executar_chamadas(chamadas, ferramentas, mensagens)
         if estado.proposta_de(candidato.caminho) is not None:
             fila.pop(0)
+        elif estado.falhas_por_arquivo.get(candidato.caminho, 0) >= 2:
+            fila.pop(0)
     return ResultadoExecucao(passos=passos, restantes=list(fila), erros=list(estado.rejeicoes))

@@ -81,6 +81,7 @@ def propor_escrita(estado: EstadoExecucao, caminho: str, conteudo: str) -> str:
         OSError,
     ) as exc:
         motivo = _motivo(exc)
+        estado.rejeicoes = [r for r in estado.rejeicoes if r.caminho != caminho]
         estado.rejeicoes.append(Rejeicao(caminho, motivo))
         estado.falhas_por_arquivo[caminho] = estado.falhas_por_arquivo.get(caminho, 0) + 1
         return f"REJEITADO: {motivo}"

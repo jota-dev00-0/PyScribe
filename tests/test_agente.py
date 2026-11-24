@@ -142,3 +142,59 @@ def test_http_429_registrado_e_continua(tmp_path):
     assert estado.rejeicoes[0].caminho == "a.py"
     assert "429" in estado.rejeicoes[0].motivo
     assert [p.caminho for p in estado.propostas] == ["b.py"]
+
+
+DOC_INVALIDO = 'def soma():\n    """Soma.\n\n    Returns:\n        int: Valor.\n    """\n    return 99\n'
+
+
+def test_docstring_invalida_tenta_novamente(tmp_path):
+    (tmp_path / "a.py").write_text("def soma():\n    return 1\n", encoding="utf-8")
+    estado = _estado(tmp_path)
+    candidato = Candidato("a.py", "soma", 1, "function")
+    modelo = ModeloFalso(
+        [
+            _chamada("escrever_arquivo", {"caminho": "a.py", "conteudo": DOC_INVALIDO}, "c1"),
+            _chamada("escrever_arquivo", {"caminho": "a.py", "conteudo": DOC_A}, "c2"),
+        ]
+    )
+
+    resultado = executar_agente(modelo, estado, [candidato], max_steps=3)
+
+    assert len(modelo.chamadas) == 2
+    assert resultado.passos == 2
+    assert resultado.restantes == []
+    assert [p.conteudo for p in estado.propostas] == [DOC_A]
+    registros = [
+        json.loads(linha)
+        for linha in estado.registro.caminho.read_text(encoding="utf-8").splitlines()
+    ]
+    escritas = [r for r in registros if r["ferramenta"] == "escrever_arquivo"]
+    assert len(escritas) == 2
+    assert escritas[0]["resultado"].startswith("REJEITADO")
+    assert escritas[1]["resultado"].startswith("ACEITO")
+
+
+def test_duas_falhas_pulam_arquivo_e_continuam(tmp_path):
+    (tmp_path / "a.py").write_text("def soma():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("def soma():\n    return 2\n", encoding="utf-8")
+    estado = _estado(tmp_path)
+    candidatos = [
+        Candidato("a.py", "soma", 1, "function"),
+        Candidato("b.py", "soma", 1, "function"),
+    ]
+    modelo = ModeloFalso(
+        [
+            _chamada("escrever_arquivo", {"caminho": "a.py", "conteudo": DOC_INVALIDO}, "c1"),
+            _chamada("escrever_arquivo", {"caminho": "a.py", "conteudo": DOC_INVALIDO}, "c2"),
+            _chamada("escrever_arquivo", {"caminho": "b.py", "conteudo": DOC_B}, "c3"),
+        ]
+    )
+
+    resultado = executar_agente(modelo, estado, candidatos, max_steps=4)
+
+    assert resultado.passos == 3
+    assert resultado.restantes == []
+    assert [p.caminho for p in estado.propostas] == ["b.py"]
+    assert len(estado.rejeicoes) == 1
+    assert estado.rejeicoes[0].caminho == "a.py"
+    assert "lógica" in estado.rejeicoes[0].motivo

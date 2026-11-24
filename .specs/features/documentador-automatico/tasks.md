@@ -362,10 +362,10 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Primeira proposta inválida gera exatamente mais uma chamada ao modelo
-- [ ] Segunda falha registra o motivo, pula o arquivo e processa o próximo candidato
-- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
-- [ ] Test count: 8 tests pass (no silent deletions)
+- [x] Primeira proposta inválida gera exatamente mais uma chamada ao modelo
+- [x] Segunda falha registra o motivo, pula o arquivo e processa o próximo candidato
+- [x] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
+- [x] Test count: 8 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: build
