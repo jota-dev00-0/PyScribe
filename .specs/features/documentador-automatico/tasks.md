@@ -293,12 +293,12 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `escrever_arquivo` valida caminho, AST de Python e preservação de README
-- [ ] Proposta válida fica em `estado.propostas` e nenhum arquivo é gravado
-- [ ] Proposta inválida vira `Rejeicao` com motivo e não cria proposta
-- [ ] Toda chamada de ferramenta é registrada no JSONL
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_tools.py`
-- [ ] Test count: 6 tests pass (no silent deletions)
+- [x] `escrever_arquivo` valida caminho, AST de Python e preservação de README
+- [x] Proposta válida fica em `estado.propostas` e nenhum arquivo é gravado
+- [x] Proposta inválida vira `Rejeicao` com motivo e não cria proposta
+- [x] Toda chamada de ferramenta é registrada no JSONL
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_tools.py`
+- [x] Test count: 6 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
