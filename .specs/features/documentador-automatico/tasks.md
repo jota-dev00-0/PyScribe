@@ -452,11 +452,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] README ausente é criado com Visão geral, Instalação, Uso, Estrutura e Testes
-- [ ] README com duas seções recebe apenas as três ausentes, sem perder linhas
-- [ ] README já completo sai sem diff e sem candidato
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_integracao_readme.py`
-- [ ] Test count: 3 tests pass (no silent deletions)
+- [x] README ausente é criado com Visão geral, Instalação, Uso, Estrutura e Testes
+- [x] README com duas seções recebe apenas as três ausentes, sem perder linhas
+- [x] README já completo sai sem diff e sem candidato
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_integracao_readme.py`
+- [x] Test count: 3 tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: quick
