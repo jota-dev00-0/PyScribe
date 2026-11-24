@@ -177,11 +177,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Caminho com `../`, absoluto externo ou symlink resolvido para fora levanta `CaminhoForaDaRaiz`
-- [ ] `.env`, `.git/`, `.venv/`, `venv/`, `node_modules/` e `logs/` levantam `CaminhoBloqueado`
-- [ ] A validação ocorre antes de qualquer leitura do arquivo alvo
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_guardrails.py`
-- [ ] Test count: 5 tests pass (no silent deletions)
+- [x] Caminho com `../`, absoluto externo ou symlink resolvido para fora levanta `CaminhoForaDaRaiz`
+- [x] `.env`, `.git/`, `.venv/`, `venv/`, `node_modules/` e `logs/` levantam `CaminhoBloqueado`
+- [x] A validação ocorre antes de qualquer leitura do arquivo alvo
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_guardrails.py`
+- [x] Test count: 5 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
