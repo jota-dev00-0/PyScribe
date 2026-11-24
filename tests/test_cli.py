@@ -1,5 +1,7 @@
 from langchain_core.messages import AIMessage
 
+import json
+
 from src.cli import _aplicar_propostas, main
 from src.log import RegistroExecucao
 from src.tools import EstadoExecucao, Proposta
@@ -145,3 +147,74 @@ def test_apply_rejeita_arquivo_alterado(tmp_path, capsys):
     assert estado.rejeicoes[0].caminho == "a.py"
     assert estado.rejeicoes[0].motivo == "arquivo mudou desde a proposta"
     assert (tmp_path / "a.py").read_text(encoding="utf-8") == alterado
+
+
+INVALIDO = 'def soma():\n    """Soma.\n\n    Returns:\n        int: Valor.\n    """\n    return 99\n'
+
+
+def test_resumo_lista_rejeicoes(tmp_path, capsys):
+    (tmp_path / "a.py").write_text("def soma():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text(README_COMPLETO, encoding="utf-8")
+    modelo = ModeloFalso(
+        [
+            _escrita("a.py", INVALIDO),
+            _escrita("a.py", INVALIDO),
+        ]
+    )
+
+    codigo = main(
+        ["--repo", str(tmp_path), "--max-steps", "2"],
+        env={"GROQ_API_KEY": "teste"},
+        modelo=modelo,
+    )
+
+    saida = capsys.readouterr().out
+    assert codigo == 0
+    assert "Rejeições:" in saida
+    assert "- a.py: a proposta altera lógica além de docstrings" in saida
+    assert (tmp_path / "a.py").read_text(encoding="utf-8") == "def soma():\n    return 1\n"
+
+
+def test_resumo_inclui_candidatos_restantes(tmp_path, capsys):
+    for nome in ("a.py", "b.py", "c.py"):
+        (tmp_path / nome).write_text("def soma():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text(README_COMPLETO, encoding="utf-8")
+    modelo = ModeloFalso([_escrita("a.py", DOC_A)])
+
+    codigo = main(
+        ["--repo", str(tmp_path), "--max-steps", "1"],
+        env={"GROQ_API_KEY": "teste"},
+        modelo=modelo,
+    )
+
+    saida = capsys.readouterr().out
+    assert codigo == 0
+    assert "Restantes:" in saida
+    assert "- b.py" in saida
+    assert "- c.py" in saida
+    assert "- a.py" not in saida.split("Restantes:")[1]
+
+
+def test_execucao_grava_log_com_resumo(tmp_path, monkeypatch):
+    (tmp_path / "a.py").write_text("def soma():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text(README_COMPLETO, encoding="utf-8")
+    modelo = ModeloFalso([_escrita("a.py", DOC_A)])
+
+    class RegistroTemporario(RegistroExecucao):
+        def __init__(self, diretorio):
+            super().__init__(tmp_path / "logs")
+
+    monkeypatch.setattr("src.cli.RegistroExecucao", RegistroTemporario)
+    codigo = main(
+        ["--repo", str(tmp_path), "--max-steps", "1"],
+        env={"GROQ_API_KEY": "teste"},
+        modelo=modelo,
+    )
+
+    assert codigo == 0
+    arquivos = list((tmp_path / "logs").glob("*.jsonl"))
+    assert len(arquivos) == 1
+    registros = [json.loads(linha) for linha in arquivos[0].read_text(encoding="utf-8").splitlines()]
+    assert any(r.get("ferramenta") == "escrever_arquivo" for r in registros)
+    assert registros[-1]["tipo"] == "resumo"
+    assert registros[-1]["propostas"] == 1

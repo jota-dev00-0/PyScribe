@@ -81,9 +81,22 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
 def _resumo(estado: EstadoExecucao, resultado: ResultadoExecucao | None) -> dict:
     return {
         "propostas": len(estado.propostas),
-        "rejeicoes": len(estado.rejeicoes),
+        "rejeicoes": [{"arquivo": r.caminho, "motivo": r.motivo} for r in estado.rejeicoes],
         "restantes": [] if resultado is None else [c.caminho for c in resultado.restantes],
     }
+
+
+def _imprimir_resumo(estado: EstadoExecucao, resultado: ResultadoExecucao) -> None:
+    print("Resumo")
+    print(f"Propostas: {len(estado.propostas)}")
+    if estado.rejeicoes:
+        print("Rejeições:")
+        for rejeicao in estado.rejeicoes:
+            print(f"- {rejeicao.caminho}: {rejeicao.motivo}")
+    if resultado.restantes:
+        print("Restantes:")
+        for candidato in resultado.restantes:
+            print(f"- {candidato.caminho}")
 
 
 def main(
@@ -122,6 +135,7 @@ def main(
             _aplicar_propostas(estado)
         else:
             print("Execução cancelada; nenhum arquivo foi gravado")
+    _imprimir_resumo(estado, resultado)
     registro.finalizar(_resumo(estado, resultado))
     return 0
 

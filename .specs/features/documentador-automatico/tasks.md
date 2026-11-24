@@ -429,11 +429,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Arquivos rejeitados aparecem no resumo com o motivo
-- [ ] Candidatos não processados por `max_steps` aparecem no resumo
-- [ ] Toda execução termina com `logs/<timestamp>.jsonl` contendo as tool calls e o resumo
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_cli.py`
-- [ ] Test count: 8 tests pass (no silent deletions)
+- [x] Arquivos rejeitados aparecem no resumo com o motivo
+- [x] Candidatos não processados por `max_steps` aparecem no resumo
+- [x] Toda execução termina com `logs/<timestamp>.jsonl` contendo as tool calls e o resumo
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_cli.py`
+- [x] Test count: 9 tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: quick
@@ -478,7 +478,7 @@ T13 → T14 → T15 → T16 → T17 → T18
 - [ ] README contém Visão geral, Instalação, Uso, Estrutura e Testes
 - [ ] Uso documenta `--repo`, `--apply`, `--yes`, `--max-steps` e as variáveis de ambiente
 - [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
-- [ ] Test count: 58 tests pass (no silent deletions)
+- [ ] Test count: 59 tests pass (no silent deletions)
 
 **Tests**: none
 **Gate**: build
