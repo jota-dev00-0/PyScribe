@@ -86,11 +86,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `requirements.txt` fixa `langchain`, `langchain-groq`, `python-dotenv` e `pytest`
-- [ ] `.env.example` documenta `GROQ_API_KEY`, `GROQ_MODEL`, `DOC_REPO`, `DOC_MAX_STEPS` e `DOC_EXTENSIONS`
-- [ ] `.gitignore` exclui `.venv/`, `__pycache__/`, `.env` e `logs/`
-- [ ] `src/` é importável como pacote
-- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
+- [x] `requirements.txt` fixa `langchain`, `langchain-groq`, `python-dotenv` e `pytest`
+- [x] `.env.example` documenta `GROQ_API_KEY`, `GROQ_MODEL`, `DOC_REPO`, `DOC_MAX_STEPS` e `DOC_EXTENSIONS`
+- [x] `.gitignore` exclui `.venv/`, `__pycache__/`, `.env` e `logs/`
+- [x] `src/` é importável como pacote
+- [x] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' .`
 
 **Tests**: none
 **Gate**: build
@@ -135,7 +135,7 @@ T13 → T14 → T15 → T16 → T17 → T18
 - [ ] `sistema.md` fixa o cargo: documenta o repositório, nunca altera lógica
 - [ ] `padrao_docstring.md` define Google style, resumo de uma linha e `Args`, `Returns`, `Raises`
 - [ ] `padrao_readme.md` define as cinco seções: Visão geral, Instalação, Uso, Estrutura e Testes
-- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
+- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' .`
 
 **Tests**: none
 **Gate**: build

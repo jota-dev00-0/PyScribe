@@ -1,0 +1,1 @@
+"""Documentador automático de repositórios."""
