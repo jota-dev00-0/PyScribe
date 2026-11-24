@@ -1,6 +1,8 @@
 from langchain_core.messages import AIMessage
 
-from src.cli import main
+from src.cli import _aplicar_propostas, main
+from src.log import RegistroExecucao
+from src.tools import EstadoExecucao, Proposta
 
 DOC_A = 'def soma():\n    """Soma um."""\n    return 1\n'
 README_COMPLETO = (
@@ -66,3 +68,80 @@ def test_nada_para_documentar(tmp_path, capsys):
     assert codigo == 0
     assert capsys.readouterr().out.strip() == "Nada para documentar"
     assert modelo.chamadas == []
+
+
+def test_apply_pede_confirmacao(tmp_path, capsys):
+    original = "def soma():\n    return 1\n"
+    (tmp_path / "a.py").write_text(original, encoding="utf-8")
+    (tmp_path / "README.md").write_text(README_COMPLETO, encoding="utf-8")
+    modelo = ModeloFalso([_escrita("a.py", DOC_A)])
+    prompts = []
+
+    codigo = main(
+        ["--repo", str(tmp_path), "--apply", "--max-steps", "1"],
+        env={"GROQ_API_KEY": "teste"},
+        modelo=modelo,
+        entrada=lambda prompt: prompts.append(prompt) or "s",
+    )
+
+    saida = capsys.readouterr().out
+    assert codigo == 0
+    assert prompts == ["Aplicar as mudanças? [s/N] "]
+    assert "APLICADO: a.py" in saida
+    assert (tmp_path / "a.py").read_text(encoding="utf-8") == DOC_A
+
+
+def test_apply_confirmacao_negada_nao_grava(tmp_path, capsys):
+    original = "def soma():\n    return 1\n"
+    (tmp_path / "a.py").write_text(original, encoding="utf-8")
+    (tmp_path / "README.md").write_text(README_COMPLETO, encoding="utf-8")
+    modelo = ModeloFalso([_escrita("a.py", DOC_A)])
+
+    codigo = main(
+        ["--repo", str(tmp_path), "--apply", "--max-steps", "1"],
+        env={"GROQ_API_KEY": "teste"},
+        modelo=modelo,
+        entrada=lambda prompt: "n",
+    )
+
+    saida = capsys.readouterr().out
+    assert codigo == 0
+    assert "Execução cancelada" in saida
+    assert "APLICADO" not in saida
+    assert (tmp_path / "a.py").read_text(encoding="utf-8") == original
+
+
+def test_apply_yes_grava_sem_prompt(tmp_path, capsys):
+    (tmp_path / "a.py").write_text("def soma():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text(README_COMPLETO, encoding="utf-8")
+    modelo = ModeloFalso([_escrita("a.py", DOC_A)])
+
+    def entrada(prompt):
+        raise AssertionError("prompt não deveria ser pedido com --yes")
+
+    codigo = main(
+        ["--repo", str(tmp_path), "--apply", "--yes", "--max-steps", "1"],
+        env={"GROQ_API_KEY": "teste"},
+        modelo=modelo,
+        entrada=entrada,
+    )
+
+    assert codigo == 0
+    assert "APLICADO: a.py" in capsys.readouterr().out
+    assert (tmp_path / "a.py").read_text(encoding="utf-8") == DOC_A
+
+
+
+def test_apply_rejeita_arquivo_alterado(tmp_path, capsys):
+    original = "def soma():\n    return 1\n"
+    alterado = "def soma():\n    return 99\n"
+    (tmp_path / "a.py").write_text(alterado, encoding="utf-8")
+    estado = EstadoExecucao(raiz=tmp_path, registro=RegistroExecucao(tmp_path / "logs"))
+    estado.propostas.append(Proposta("a.py", original, DOC_A, "python"))
+
+    _aplicar_propostas(estado)
+
+    assert "REJEITADO: a.py - arquivo mudou desde a proposta" in capsys.readouterr().out
+    assert estado.rejeicoes[0].caminho == "a.py"
+    assert estado.rejeicoes[0].motivo == "arquivo mudou desde a proposta"
+    assert (tmp_path / "a.py").read_text(encoding="utf-8") == alterado

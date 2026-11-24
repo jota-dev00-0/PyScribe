@@ -406,11 +406,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `--apply` sem `--yes` pergunta antes de gravar e só grava com resposta afirmativa
-- [ ] `--apply --yes` grava sem perguntar
-- [ ] Proposta cujo arquivo original mudou é rejeitada e o arquivo fica intocado
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_cli.py`
-- [ ] Test count: 5 tests pass (no silent deletions)
+- [x] `--apply` sem `--yes` pergunta antes de gravar e só grava com resposta afirmativa
+- [x] `--apply --yes` grava sem perguntar
+- [x] Proposta cujo arquivo original mudou é rejeitada e o arquivo fica intocado
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_cli.py`
+- [x] Test count: 6 tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: quick

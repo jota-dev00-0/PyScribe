@@ -12,8 +12,16 @@ from dotenv import load_dotenv
 from src.agente import ResultadoExecucao, criar_modelo, executar_agente
 from src.config import load_settings
 from src.descoberta import Candidato
+from src.guardrails import (
+    CaminhoBloqueado,
+    CaminhoForaDaRaiz,
+    ConteudoInvalido,
+    resolver_caminho,
+    validar_python,
+    validar_readme,
+)
 from src.log import RegistroExecucao
-from src.tools import EstadoExecucao, Proposta, criar_estado
+from src.tools import EstadoExecucao, Proposta, Rejeicao, criar_estado
 
 
 def formatar_diff(proposta: Proposta) -> str:
@@ -28,6 +36,36 @@ def _documentaveis(candidatos: list[Candidato]) -> list[Candidato]:
     from src.agente import TIPOS_DOCUMENTAVEIS
 
     return [c for c in candidatos if c.tipo in TIPOS_DOCUMENTAVEIS]
+
+
+def _confirmar(entrada: Callable[[str], str]) -> bool:
+    return entrada("Aplicar as mudanças? [s/N] ").strip().casefold() in {"s", "sim", "y", "yes"}
+
+
+def _aplicar_propostas(estado: EstadoExecucao) -> None:
+    for proposta in estado.propostas:
+        try:
+            absoluto = resolver_caminho(estado.raiz, proposta.caminho)
+            atual = absoluto.read_text(encoding="utf-8") if absoluto.exists() else None
+            if atual != proposta.original:
+                raise ConteudoInvalido("arquivo mudou desde a proposta")
+            if proposta.tipo == "python":
+                validar_python(atual, proposta.conteudo)
+            else:
+                validar_readme(atual, proposta.conteudo)
+        except (
+            CaminhoForaDaRaiz,
+            CaminhoBloqueado,
+            ConteudoInvalido,
+            UnicodeDecodeError,
+            OSError,
+        ) as exc:
+            motivo = getattr(exc, "motivo", None) or str(exc)
+            estado.rejeicoes.append(Rejeicao(proposta.caminho, motivo))
+            print(f"REJEITADO: {proposta.caminho} - {motivo}")
+            continue
+        absoluto.write_text(proposta.conteudo, encoding="utf-8")
+        print(f"APLICADO: {proposta.caminho}")
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
@@ -79,6 +117,11 @@ def main(
         diff = formatar_diff(proposta)
         if diff:
             print(diff, end="" if diff.endswith("\n") else "\n")
+    if args.apply:
+        if args.yes or _confirmar(entrada):
+            _aplicar_propostas(estado)
+        else:
+            print("Execução cancelada; nenhum arquivo foi gravado")
     registro.finalizar(_resumo(estado, resultado))
     return 0
 
