@@ -475,9 +475,9 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] README contém Visão geral, Instalação, Uso, Estrutura e Testes
-- [ ] Uso documenta `--repo`, `--apply`, `--yes`, `--max-steps` e as variáveis de ambiente
-- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
+- [x] README contém Visão geral, Instalação, Uso, Estrutura e Testes
+- [x] Uso documenta `--repo`, `--apply`, `--yes`, `--max-steps` e as variáveis de ambiente
+- [x] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
 - [ ] Test count: 59 tests pass (no silent deletions)
 
 **Tests**: none
