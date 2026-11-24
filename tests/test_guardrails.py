@@ -9,9 +9,14 @@ from src.guardrails import (
 )
 
 
-def test_caminho_fora_da_raiz_rejeitado(tmp_path):
+def test_caminho_fora_da_raiz_rejeitado(tmp_path, monkeypatch):
     raiz = tmp_path / "repo"
     raiz.mkdir()
+
+    def leitura_proibida(self, *args, **kwargs):
+        raise AssertionError("o guardrail não deve ler o arquivo")
+
+    monkeypatch.setattr(Path, "read_text", leitura_proibida)
 
     with pytest.raises(CaminhoForaDaRaiz):
         resolver_caminho(raiz, str(raiz / ".." / "fora.py"))
@@ -144,6 +149,9 @@ def test_readme_com_linhas_reordenadas_rejeitado():
 
     with pytest.raises(ConteudoInvalido):
         validar_readme(original, proposto)
+
+    with pytest.raises(ConteudoInvalido):
+        validar_readme(original, "\nDescrição.\n# Projeto\n")
 
 
 def test_readme_com_linha_removida_rejeitado():

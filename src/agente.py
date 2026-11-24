@@ -120,8 +120,12 @@ def executar_agente(
             )
 
     passos = 0
+    pulados: set[str] = set()
     while passos < max_steps and fila:
         candidato = fila[0]
+        if candidato.caminho in pulados:
+            fila.pop(0)
+            continue
         mensagens.append(HumanMessage(content=_mensagem_candidato(estado, candidato)))
         passos += 1
         try:
@@ -143,9 +147,15 @@ def executar_agente(
             )
             fila.pop(0)
             continue
-        _executar_chamadas(chamadas, ferramentas, mensagens)
+        executaveis = [
+            chamada
+            for chamada in chamadas
+            if chamada.get("args", {}).get("caminho") not in pulados
+        ]
+        _executar_chamadas(executaveis, ferramentas, mensagens)
         if estado.proposta_de(candidato.caminho) is not None:
             fila.pop(0)
         elif estado.falhas_por_arquivo.get(candidato.caminho, 0) >= 2:
+            pulados.add(candidato.caminho)
             fila.pop(0)
     return ResultadoExecucao(passos=passos, restantes=list(fila), erros=list(estado.rejeicoes))

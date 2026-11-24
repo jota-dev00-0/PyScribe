@@ -92,6 +92,22 @@ def test_apply_pede_confirmacao(tmp_path, capsys):
     assert "APLICADO: a.py" in saida
     assert (tmp_path / "a.py").read_text(encoding="utf-8") == DOC_A
 
+    prompts.clear()
+    (tmp_path / "a.py").write_text(original, encoding="utf-8")
+    codigo = main(
+        ["--repo", str(tmp_path), "--apply", "--max-steps", "1"],
+        env={"GROQ_API_KEY": "teste"},
+        modelo=ModeloFalso([_escrita("a.py", DOC_A)]),
+        entrada=lambda prompt: prompts.append(prompt) or "n",
+    )
+
+    saida = capsys.readouterr().out
+    assert codigo == 0
+    assert prompts == ["Aplicar as mudanças? [s/N] "]
+    assert "Execução cancelada" in saida
+    assert "APLICADO" not in saida
+    assert (tmp_path / "a.py").read_text(encoding="utf-8") == original
+
 
 def test_apply_confirmacao_negada_nao_grava(tmp_path, capsys):
     original = "def soma():\n    return 1\n"

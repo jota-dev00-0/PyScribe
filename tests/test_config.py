@@ -31,6 +31,16 @@ def test_settings_sobrescreve_com_ambiente(tmp_path):
     assert settings.api_key == "chave"
     assert settings.extensoes == (".py", ".md", ".txt")
 
+    por_argumento = load_settings(
+        repo=str(tmp_path),
+        max_steps=3,
+        model="argumento",
+        env={"DOC_REPO": "/ignorado", "DOC_MAX_STEPS": "9", "GROQ_MODEL": "ambiente"},
+    )
+    assert por_argumento.repo_root == tmp_path.resolve()
+    assert por_argumento.max_steps == 3
+    assert por_argumento.model == "argumento"
+
 
 def test_settings_max_steps_por_argumento(tmp_path):
     settings = load_settings(

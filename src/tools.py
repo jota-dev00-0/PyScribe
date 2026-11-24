@@ -83,11 +83,13 @@ def propor_escrita(estado: EstadoExecucao, caminho: str, conteudo: str) -> str:
         motivo = _motivo(exc)
         estado.rejeicoes = [r for r in estado.rejeicoes if r.caminho != caminho]
         estado.rejeicoes.append(Rejeicao(caminho, motivo))
+        estado.propostas = [p for p in estado.propostas if p.caminho != caminho]
         estado.falhas_por_arquivo[caminho] = estado.falhas_por_arquivo.get(caminho, 0) + 1
         return f"REJEITADO: {motivo}"
     estado.rejeicoes = [r for r in estado.rejeicoes if r.caminho != caminho]
     estado.propostas = [p for p in estado.propostas if p.caminho != caminho]
     estado.propostas.append(Proposta(caminho, original, conteudo, tipo))
+    estado.falhas_por_arquivo.pop(caminho, None)
     return "ACEITO: proposta válida registrada em memória; nada foi gravado"
 
 
