@@ -603,7 +603,7 @@ Proof: run unit | test_readme_ausente_em_pasta_com_codigo_listado PASSED
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** README ausente em subpasta: usuário escolheu "Pastas com código e a raiz (Recomendado)" em 2026-11-24 - cria na raiz e em toda subpasta com ao menos um `.py`; pastas sem código ficam de fora (DOC-35)
-**Dispatched:** nenhum
+**Dispatched:** Verifier independente (author != verifier) em HEAD 2efd90c - retornado; achados fechados em 0e59a4b
 **Walked:** não se aplica - a feature é uma CLI, sem tela; cada Independent Test é coberto pela suíte automatizada
 
 ---
