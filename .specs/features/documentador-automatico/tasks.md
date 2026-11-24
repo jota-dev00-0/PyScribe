@@ -154,11 +154,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Cada registro tem `timestamp`, `ferramenta`, `argumentos` e `resultado`
-- [ ] `finalizar` acrescenta um registro `{"tipo": "resumo", ...}`
-- [ ] Duas execuções no mesmo segundo geram arquivos distintos
-- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
-- [ ] Test count: 3 tests pass (no silent deletions)
+- [x] Cada registro tem `timestamp`, `ferramenta`, `argumentos` e `resultado`
+- [x] `finalizar` acrescenta um registro `{"tipo": "resumo", ...}`
+- [x] Duas execuções no mesmo segundo geram arquivos distintos
+- [x] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
+- [x] Test count: 3 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: build
