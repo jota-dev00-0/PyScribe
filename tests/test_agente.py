@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from src.agente import ChaveAusente, carregar_prompt_sistema, criar_modelo
+from src.agente import ChaveAusente, carregar_prompt_sistema, criar_modelo, executar_agente
 from src.config import Settings
 
 
@@ -42,3 +42,103 @@ def test_sem_api_key_falha_antes_do_modelo(tmp_path):
 
     assert "GROQ_API_KEY" in str(excinfo.value)
 
+
+
+import json
+
+from langchain_core.messages import AIMessage
+
+from src.descoberta import Candidato
+from src.log import RegistroExecucao
+from src.tools import EstadoExecucao
+
+DOC_A = 'def soma():\n    """Soma um."""\n    return 1\n'
+DOC_B = 'def soma():\n    """Soma dois."""\n    return 2\n'
+
+
+class ModeloFalso:
+    def __init__(self, respostas):
+        self.respostas = list(respostas)
+        self.chamadas = []
+
+    def bind_tools(self, ferramentas):
+        self.ferramentas = ferramentas
+        return self
+
+    def invoke(self, mensagens):
+        self.chamadas.append(list(mensagens))
+        resposta = self.respostas.pop(0)
+        if isinstance(resposta, Exception):
+            raise resposta
+        return resposta
+
+
+def _estado(tmp_path):
+    return EstadoExecucao(raiz=tmp_path, registro=RegistroExecucao(tmp_path / "logs"))
+
+
+def _chamada(nome, argumentos, identificador="c1"):
+    return AIMessage(content="", tool_calls=[{"name": nome, "args": argumentos, "id": identificador}])
+
+
+def test_chamada_de_ferramenta_registrada_em_jsonl(tmp_path):
+    (tmp_path / "a.py").write_text("def soma():\n    return 1\n", encoding="utf-8")
+    estado = _estado(tmp_path)
+    candidato = Candidato("a.py", "soma", 1, "function")
+    modelo = ModeloFalso([_chamada("escrever_arquivo", {"caminho": "a.py", "conteudo": DOC_A})])
+
+    resultado = executar_agente(modelo, estado, [candidato], max_steps=2)
+
+    assert resultado.passos == 1
+    assert resultado.restantes == []
+    assert estado.propostas[0].caminho == "a.py"
+    registros = [
+        json.loads(linha)
+        for linha in estado.registro.caminho.read_text(encoding="utf-8").splitlines()
+    ]
+    assert registros[0]["ferramenta"] == "escrever_arquivo"
+    assert registros[0]["argumentos"]["caminho"] == "a.py"
+    assert registros[0]["resultado"].startswith("ACEITO")
+
+
+def test_max_steps_para_e_reporta_restantes(tmp_path):
+    for nome in ("a.py", "b.py", "c.py"):
+        (tmp_path / nome).write_text("def soma():\n    return 1\n", encoding="utf-8")
+    estado = _estado(tmp_path)
+    candidatos = [Candidato(n, "soma", 1, "function") for n in ("a.py", "b.py", "c.py")]
+    modelo = ModeloFalso(
+        [
+            _chamada("escrever_arquivo", {"caminho": "a.py", "conteudo": DOC_A}, "c1"),
+            _chamada("ler_arquivo", {"caminho": "b.py"}, "c2"),
+        ]
+    )
+
+    resultado = executar_agente(modelo, estado, candidatos, max_steps=2)
+
+    assert resultado.passos == 2
+    assert [c.caminho for c in resultado.restantes] == ["b.py", "c.py"]
+    assert [c.caminho for c in estado.propostas] == ["a.py"]
+
+
+def test_http_429_registrado_e_continua(tmp_path):
+    (tmp_path / "a.py").write_text("def soma():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("def soma():\n    return 2\n", encoding="utf-8")
+    estado = _estado(tmp_path)
+    candidatos = [
+        Candidato("a.py", "soma", 1, "function"),
+        Candidato("b.py", "soma", 1, "function"),
+    ]
+    modelo = ModeloFalso(
+        [
+            RuntimeError("Error code: 429 - rate limit"),
+            _chamada("escrever_arquivo", {"caminho": "b.py", "conteudo": DOC_B}, "c2"),
+        ]
+    )
+
+    resultado = executar_agente(modelo, estado, candidatos, max_steps=3)
+
+    assert resultado.passos == 2
+    assert resultado.restantes == []
+    assert estado.rejeicoes[0].caminho == "a.py"
+    assert "429" in estado.rejeicoes[0].motivo
+    assert [p.caminho for p in estado.propostas] == ["b.py"]

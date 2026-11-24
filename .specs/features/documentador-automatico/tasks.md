@@ -339,11 +339,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] O laço chama o modelo no máximo `max_steps` vezes e reporta os candidatos restantes
-- [ ] Cada tool call gera um registro no JSONL com argumentos e resultado
-- [ ] Exceção HTTP 429 é registrada para o arquivo e o próximo candidato continua
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_agente.py`
-- [ ] Test count: 6 tests pass (no silent deletions)
+- [x] O laço chama o modelo no máximo `max_steps` vezes e reporta os candidatos restantes
+- [x] Cada tool call gera um registro no JSONL com argumentos e resultado
+- [x] Exceção HTTP 429 é registrada para o arquivo e o próximo candidato continua
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_agente.py`
+- [x] Test count: 6 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
