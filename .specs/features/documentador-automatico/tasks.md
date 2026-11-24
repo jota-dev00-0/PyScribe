@@ -317,10 +317,10 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] O system prompt contém o conteúdo de `sistema.md` e `padrao_docstring.md` (e `padrao_readme.md`)
-- [ ] Sem `GROQ_API_KEY`, a criação falha com `ChaveAusente` antes de qualquer chamada ao modelo
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_agente.py`
-- [ ] Test count: 3 tests pass (no silent deletions)
+- [x] O system prompt contém o conteúdo de `sistema.md` e `padrao_docstring.md` (e `padrao_readme.md`)
+- [x] Sem `GROQ_API_KEY`, a criação falha com `ChaveAusente` antes de qualquer chamada ao modelo
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_agente.py`
+- [x] Test count: 3 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
