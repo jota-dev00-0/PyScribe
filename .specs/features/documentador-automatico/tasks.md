@@ -109,11 +109,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `load_settings` resolve `repo_root`, `max_steps`, `model`, `api_key`, `log_dir` e `extensoes`
-- [ ] Ambiente aceita `DOC_REPO`, `DOC_MAX_STEPS`, `GROQ_MODEL`, `GROQ_API_KEY` e `DOC_EXTENSIONS`
-- [ ] Argumento explícito vence o ambiente; ausência usa `.`, `20` e `openai/gpt-oss-20b`
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_config.py`
-- [ ] Test count: 4 tests pass (no silent deletions)
+- [x] `load_settings` resolve `repo_root`, `max_steps`, `model`, `api_key`, `log_dir` e `extensoes`
+- [x] Ambiente aceita `DOC_REPO`, `DOC_MAX_STEPS`, `GROQ_MODEL`, `GROQ_API_KEY` e `DOC_EXTENSIONS`
+- [x] Argumento explícito vence o ambiente; ausência usa `.`, `20` e `openai/gpt-oss-20b`
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_config.py`
+- [x] Test count: 4 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
