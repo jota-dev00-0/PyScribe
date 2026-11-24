@@ -69,3 +69,60 @@ def test_arquivos_bloqueados_rejeitados(tmp_path):
         arquivo.write_text("original", encoding="utf-8")
         with pytest.raises(CaminhoBloqueado):
             resolver_caminho(raiz, caminho)
+
+
+from src.guardrails import ConteudoInvalido, validar_python
+
+
+def test_insercao_de_docstring_aceita():
+    original = "def soma(a, b):\n    return a + b\n"
+    proposto = (
+        'def soma(a, b):\n'
+        '    """Soma dois valores.\n'
+        "\n"
+        "    Args:\n"
+        "        a (int): Primeiro valor.\n"
+        "        b (int): Segundo valor.\n"
+        "\n"
+        "    Returns:\n"
+        "        int: A soma.\n"
+        '    """\n'
+        "    return a + b\n"
+    )
+
+    validar_python(original, proposto)
+
+
+def test_insercao_de_docstring_em_corpo_pass_aceita():
+    original = "def vazia():\n    pass\n"
+    proposto = 'def vazia():\n    """Não faz nada."""\n'
+
+    validar_python(original, proposto)
+
+
+def test_substituicao_de_docstring_aceita():
+    original = 'def soma(a, b):\n    """Antiga."""\n    return a + b\n'
+    proposto = 'def soma(a, b):\n    """Nova.\n\n    Args:\n        a (int): Primeiro.\n        b (int): Segundo.\n\n    Returns:\n        int: A soma.\n    """\n    return a + b\n'
+
+    validar_python(original, proposto)
+
+
+def test_mudanca_de_corpo_rejeitada():
+    original = "def soma(a, b):\n    return a + b\n"
+    proposto = 'def soma(a, b):\n    """Soma."""\n    return a - b\n'
+
+    with pytest.raises(ConteudoInvalido):
+        validar_python(original, proposto)
+
+
+def test_mudanca_de_assinatura_rejeitada():
+    original = "def soma(a, b):\n    return a + b\n"
+    proposto = 'def soma(a, b, c=0):\n    """Soma."""\n    return a + b\n'
+
+    with pytest.raises(ConteudoInvalido):
+        validar_python(original, proposto)
+
+
+def test_python_invalido_rejeitado():
+    with pytest.raises(ConteudoInvalido):
+        validar_python("def soma(a, b):\n    return a + b\n", "def soma(a, b:\n")

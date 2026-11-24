@@ -200,11 +200,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Inserção de docstring em função sem docstring é aceita
-- [ ] Substituição de docstring existente é aceita
-- [ ] Mudança de corpo, assinatura, import ou sintaxe inválida levanta `ConteudoInvalido`
-- [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_guardrails.py`
-- [ ] Test count: 10 tests pass (no silent deletions)
+- [x] Inserção de docstring em função sem docstring é aceita
+- [x] Substituição de docstring existente é aceita
+- [x] Mudança de corpo, assinatura, import ou sintaxe inválida levanta `ConteudoInvalido`
+- [x] Gate check passes: `.venv/bin/python -m pytest -q tests/test_guardrails.py`
+- [x] Test count: 11 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
@@ -226,7 +226,7 @@ T13 → T14 → T15 → T16 → T17 → T18
 - [ ] README com linhas originais mantidas e seções novas é aceito
 - [ ] Remover, reordenar ou alterar uma linha original levanta `ConteudoInvalido`
 - [ ] Gate check passes: `.venv/bin/python -m pytest -q tests/test_guardrails.py`
-- [ ] Test count: 14 tests pass (no silent deletions)
+- [ ] Test count: 15 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
@@ -478,7 +478,7 @@ T13 → T14 → T15 → T16 → T17 → T18
 - [ ] README contém Visão geral, Instalação, Uso, Estrutura e Testes
 - [ ] Uso documenta `--repo`, `--apply`, `--yes`, `--max-steps` e as variáveis de ambiente
 - [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
-- [ ] Test count: 56 tests pass (no silent deletions)
+- [ ] Test count: 57 tests pass (no silent deletions)
 
 **Tests**: none
 **Gate**: build
