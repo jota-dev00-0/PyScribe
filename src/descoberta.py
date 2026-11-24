@@ -7,7 +7,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.config import IGNORED_DIRS
+from src.config import IGNORED_DIRS, README_NAME, README_SECTIONS
 
 
 @dataclass(frozen=True)
@@ -67,6 +67,27 @@ def _candidatos_python(arquivo: Path, raiz: Path) -> list[Candidato]:
     return saida
 
 
+def secoes_ausentes(conteudo: str) -> list[str]:
+    titulos = set()
+    for linha in conteudo.splitlines():
+        texto = linha.strip()
+        if texto.startswith("#"):
+            titulos.add(texto.lstrip("#").strip().casefold())
+    return [secao for secao in README_SECTIONS if secao.casefold() not in titulos]
+
+
+def _candidatos_readme(arquivo: Path, raiz: Path) -> list[Candidato]:
+    relativo = arquivo.relative_to(raiz).as_posix()
+    try:
+        conteudo = arquivo.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError) as exc:
+        return [Candidato(relativo, "", 0, "ilegivel", str(exc))]
+    ausentes = secoes_ausentes(conteudo)
+    if not ausentes:
+        return []
+    return [Candidato(relativo, "", 0, "readme", ", ".join(ausentes))]
+
+
 def _arquivos(raiz: Path):
     for base, dirs, arquivos in os.walk(raiz):
         dirs[:] = sorted(d for d in dirs if d not in IGNORED_DIRS)
@@ -77,7 +98,19 @@ def _arquivos(raiz: Path):
 def descobrir_candidatos(raiz: Path) -> list[Candidato]:
     raiz = Path(raiz).resolve()
     candidatos: list[Candidato] = []
+    pastas_com_codigo: set[Path] = set()
+    pastas_com_readme: set[Path] = set()
     for arquivo in _arquivos(raiz):
         if arquivo.suffix == ".py":
             candidatos.extend(_candidatos_python(arquivo, raiz))
-    return candidatos
+            pastas_com_codigo.add(arquivo.parent)
+        elif arquivo.name.casefold() == README_NAME.casefold():
+            pastas_com_readme.add(arquivo.parent)
+            candidatos.extend(_candidatos_readme(arquivo, raiz))
+    for pasta in sorted({raiz} | pastas_com_codigo):
+        if pasta in pastas_com_readme:
+            continue
+        relativo = pasta.relative_to(raiz).as_posix()
+        caminho = README_NAME if relativo == "." else f"{relativo}/{README_NAME}"
+        candidatos.append(Candidato(caminho, "", 0, "readme", ", ".join(README_SECTIONS)))
+    return sorted(candidatos, key=lambda c: (c.caminho, c.linha, c.nome_qualificado))

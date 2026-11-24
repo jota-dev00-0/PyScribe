@@ -42,6 +42,7 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 | Arquivos ignorados na varredura | `.git/`, `.venv/`, `venv/`, `node_modules/`, `logs/` | Diretórios de terceiros e de execução não são código do repositório alvo | y - padrão de segurança |
 | Arquivos de teste como alvo | Sim, funções em `tests/` recebem docstrings | Usuário escolheu "Todas sem docstring" | y |
 | Inicialização do git local | Necessária antes do Execute para commits atômicos | O diretório do projeto ainda não é repositório git | y - pré-requisito técnico |
+| README ausente em subpasta | Criado na raiz e em toda subpasta que tenha ao menos um arquivo `.py`; pastas sem código e `docs/` ficam de fora | Usuário escolheu "Pastas com código e a raiz (Recomendado)" em 2026-11-24 | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -135,6 +136,7 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 2. WHEN the agent writes a README THEN the system SHALL use the five sections from `prompts/padrao_readme.md`: Visão geral, Instalação, Uso, Estrutura e Testes. <!-- event-driven -->
 3. WHEN an existing README misses a required section THEN the system SHALL insert only the missing sections. <!-- event-driven -->
 4. IF an existing README already has all five sections THEN the system SHALL leave that file unchanged. <!-- unwanted-behavior -->
+5. WHEN a root or subdirectory contains at least one `.py` file and has no `README.md` THEN the system SHALL create a README candidate with the five required sections. <!-- event-driven -->
 
 **Independent Test**: Repo temporário com um README de duas seções e nenhum README em outra pasta; a execução insere três seções no primeiro e cria o segundo com cinco.
 
@@ -206,8 +208,9 @@ Each requirement gets a unique ID for tracking across design, tasks, and validat
 | DOC-32 | Edge Cases | - | Pending |
 | DOC-33 | Edge Cases | - | Pending |
 | DOC-34 | Edge Cases | - | Pending |
+| DOC-35 | P2: READMEs | - | Pending |
 
-**Coverage:** 34 total, 0 mapped to tasks, 34 unmapped ⚠️
+**Coverage:** 35 total, 0 mapped to tasks, 35 unmapped ⚠️
 
 ---
 

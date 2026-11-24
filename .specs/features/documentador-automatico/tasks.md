@@ -270,11 +270,11 @@ T13 → T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] README da raiz e de subpastas com seções ausentes viram candidatos `readme`
-- [ ] O candidato lista as seções ausentes em `detalhe`
-- [ ] README com as cinco seções não vira candidato
-- [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
-- [ ] Test count: 10 tests pass (no silent deletions)
+- [x] README da raiz e de subpastas com seções ausentes viram candidatos `readme`
+- [x] O candidato lista as seções ausentes em `detalhe`
+- [x] README com as cinco seções não vira candidato
+- [x] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
+- [x] Test count: 10 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: build
@@ -478,7 +478,7 @@ T13 → T14 → T15 → T16 → T17 → T18
 - [ ] README contém Visão geral, Instalação, Uso, Estrutura e Testes
 - [ ] Uso documenta `--repo`, `--apply`, `--yes`, `--max-steps` e as variáveis de ambiente
 - [ ] Gate check passes: `.venv/bin/python -m compileall -q -x '(\.venv|\.git|logs)' . ; .venv/bin/python -m pytest -q tests`
-- [ ] Test count: 57 tests pass (no silent deletions)
+- [ ] Test count: 58 tests pass (no silent deletions)
 
 **Tests**: none
 **Gate**: build
@@ -593,13 +593,16 @@ Proof: run unit | test_http_429_registrado_e_continua PASSED
 **C34** - Cada definição gera no máximo um candidato, sem duplicar por import (DOC-34, edge case)
 Proof: run unit | test_uma_candidatura_por_definicao PASSED
 
+**C35** - Pasta com ao menos um `.py` e sem `README.md` vira candidato com as cinco seções; pasta sem código não (DOC-35, AC 5)
+Proof: run unit | test_readme_ausente_em_pasta_com_codigo_listado PASSED
+
 ---
 
 ## Handoff
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** nenhum
+**Settled mid-build:** README ausente em subpasta: usuário escolheu "Pastas com código e a raiz (Recomendado)" em 2026-11-24 - cria na raiz e em toda subpasta com ao menos um `.py`; pastas sem código ficam de fora (DOC-35)
 **Dispatched:** nenhum
 **Walked:** não se aplica - a feature é uma CLI, sem tela; cada Independent Test é coberto pela suíte automatizada
 
