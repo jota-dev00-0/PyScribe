@@ -1,6 +1,6 @@
 # documentador-automatico proofs
 
-**HEAD**: 16aff5e
+**HEAD**: 8f4693c
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 36 pass, 0 fail
@@ -63,5 +63,5 @@ tests/test_tools.py::test_escrever_arquivo_rejeita_python_invalido PASSED [ 96%]
 tests/test_tools.py::test_escrever_arquivo_rejeita_readme_invalido PASSED [ 98%]
 tests/test_tools.py::test_escrever_readme_novo_aceito PASSED             [100%]
 
-============================== 59 passed in 0.81s ==============================
+============================== 59 passed in 0.92s ==============================
 ```

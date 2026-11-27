@@ -1,4 +1,4 @@
-# Documentador Automático de Repositório
+# PyScribe
 
 ## Visão geral
 
